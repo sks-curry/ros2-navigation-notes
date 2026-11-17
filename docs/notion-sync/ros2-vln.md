@@ -294,3 +294,5 @@ Nav2 到达目标只代表几何导航成功，不保证“正确找到指定椅
 按层排错：仿真时间与资源 → 传感器和 TF → 定位 → 代价地图 → 导航 Action → 底盘执行 → 语义目标。之前 VMware 的 soft lockup 日志说明存在系统卡顿线索，不能直接判定是 Nav2 或自动更新故障。
 
 参考：[ROS 2 Humble 教程](https://docs.ros.org/en/humble/Tutorials.html)、[Humble Commander 实现](https://github.com/ros-navigation/navigation2/blob/humble/nav2_simple_commander/nav2_simple_commander/robot_navigator.py)、[Nav2 官网](https://docs.nav2.org/)。
+
+**子页面：TurtleBot3 建图到自设计移动平台｜Humble 进阶手册（请打开 Notion 查看）**
