@@ -57,6 +57,10 @@ async function blocks(parent){
 }
 const esc=s=>String(s||'').replace(/([\\*_{}\[\]])/g,'\\$1');
 const pageTitles = new Map();
+// Metadata for linked reading that the publishing integration cannot open.
+const referenceLabels = {
+  '407e4d9d57e6818698c9ee452e6dc653': '机器人学 10 周入门计划｜Python · C/C++ · STM32 · ROS 2'
+};
 function referenceId(part) {
   if (part.mention?.page?.id) return part.mention.page.id.replaceAll('-', '');
   const href = part.href || part.text?.link?.url || '';
@@ -72,7 +76,7 @@ async function referenceTitle(id) {
     } catch (error) {
       if (!/HTTP (403|404)\b/.test(error.message)) throw error;
     }
-    pageTitles.set(id, title && !/^untitled$/i.test(title) ? title : '查看 Notion 原页');
+    pageTitles.set(id, title && !/^untitled$/i.test(title) ? title : (referenceLabels[id] || '查看 Notion 原页'));
   }
   return pageTitles.get(id);
 }
