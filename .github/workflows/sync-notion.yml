@@ -1,5 +1,8 @@
 name: Sync Notion daily
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/sync-notion.mjs', '.github/workflows/sync-notion.yml']
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
@@ -22,9 +25,11 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: node scripts/sync-notion.mjs
+      - run: npm install
+      - run: npm run docs:build
       - name: Commit generated Markdown
         run: |
-          git add -- docs/notion-sync/ros2-vln.md
+          git add -- docs/notion-sync/ros2-vln.md docs/notion-sync/ros2-humble
           if git diff --cached --quiet; then
             echo 'No changes'
           else
@@ -33,8 +38,6 @@ jobs:
             git commit -m 'docs: sync Notion knowledge base'
             git push origin HEAD:main
           fi
-      - run: npm install
-      - run: npm run docs:build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
