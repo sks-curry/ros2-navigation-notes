@@ -6,7 +6,10 @@ hero:
   tagline: 基于 ROS 2 Humble，从导航基线、Python 任务到视觉语言与底盘衔接
   actions:
     - theme: brand
-      text: 开始学习
+      text: Humble 知识库
+      link: /notion-sync/ros2-humble/
+    - theme: alt
+      text: 8 周学习计划
       link: /roadmap/8-week-plan
     - theme: alt
       text: 开源项目

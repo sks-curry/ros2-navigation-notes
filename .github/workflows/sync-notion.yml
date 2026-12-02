@@ -50,3 +50,50 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published Humble chapters and illustration
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: python
+        run: |
+          import os, time
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+          from urllib.request import urlopen
+
+          class Document(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.math = False
+                  self.images = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == 'mjx-container':
+                      self.math = True
+                  if tag == 'img' and attrs.get('src'):
+                      self.images.append(attrs['src'])
+
+          base = os.environ['SITE_URL'].rstrip('/') + '/notion-sync/ros2-humble/'
+          for attempt in range(8):
+              try:
+                  for slug in ['index', '01-ros2', '02-robotics', '03-turtlebot3', '04-nav2',
+                               '05-chassis', '06-moveit', 'appendix-a', 'appendix-b']:
+                      url = urljoin(base, slug + '.html')
+                      with urlopen(url, timeout=25) as response:
+                          html = response.read().decode()
+                      if slug == '02-robotics':
+                          doc = Document()
+                          doc.feed(html)
+                          assert doc.math, 'Missing rendered formula'
+                          assets = [src for src in doc.images if '/assets/' in src or src.startswith('data:image/')]
+                          assert assets, 'Missing illustration'
+                          with urlopen(urljoin(url, assets[0]), timeout=25) as response:
+                              assert response.headers.get_content_type().startswith('image/')
+                      if slug == 'index':
+                          assert 'maze_patrol' in html, 'Missing patrol notes'
+                      print('Verified', slug)
+                  break
+              except Exception:
+                  if attempt == 7:
+                      raise
+                  time.sleep(10)
