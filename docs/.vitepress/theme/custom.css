@@ -1,2 +1,19 @@
-:root { --vp-c-brand-1: #2469b3; --vp-c-brand-2: #397fc7; --vp-c-brand-3: #1f5b9a; }
-.dark { --vp-c-brand-1: #75b7ff; }
+:root {
+  --vp-c-brand-1: #09665f;
+  --vp-c-brand-2: #11766d;
+  --vp-c-brand-3: #136960;
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+}
+.dark {
+  --vp-c-brand-1: #71d8c6;
+  --vp-c-brand-2: #54bfac;
+  --vp-c-brand-3: #287e70;
+}
+.VPDocAsideOutline .outline-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  padding-block: 0.35rem;
+}
+.vp-doc mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding-block: .3rem; }
+.medium-zoom-overlay, .medium-zoom-image--opened { z-index: 100; }
