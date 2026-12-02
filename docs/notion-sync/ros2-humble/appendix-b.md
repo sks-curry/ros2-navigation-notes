@@ -264,7 +264,7 @@
 
 - W8–W10 的 RRBot、URDF、Panda 和轨迹项目可以对照 [06｜机械臂建模、控制与 MoveIt 2](./06-moveit.md)。
 
-计划来源见 [查看 Notion 原页](https://app.notion.com/p/407e4d9d57e6818698c9ee452e6dc653)。
+计划来源见 [机器人学 10 周入门计划｜Python · C/C++ · STM32 · ROS 2](https://app.notion.com/p/407e4d9d57e6818698c9ee452e6dc653)。
 
 ### 鱼香 ROS 教材与 Humble 官方资料怎样配合使用
 

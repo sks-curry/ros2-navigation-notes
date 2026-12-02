@@ -76,5 +76,5 @@ W8–W10 接续 [附录 B｜学习计划与参考资料](./appendix-b.md)。完�
 **GitHub**：[moveit/moveit2\_tutorials](https://github.com/moveit/moveit2_tutorials)、[ros-controls/ros2\_control\_demos](https://github.com/ros-controls/ros2_control_demos)  
 **后续升级**：再迁移到 RM65，整合 RRT、轨迹时间参数化和硬件接口。
 
-原笔记：[查看 Notion 原页](https://app.notion.com/p/407e4d9d57e6818698c9ee452e6dc653)。
+原笔记：[机器人学 10 周入门计划｜Python · C/C++ · STM32 · ROS 2](https://app.notion.com/p/407e4d9d57e6818698c9ee452e6dc653)。
 

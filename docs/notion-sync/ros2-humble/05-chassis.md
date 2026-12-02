@@ -201,5 +201,5 @@ Rolling 内容仅参考概念和检查项；以 Humble 安装包、启动文件�
 
 先画出数据流：ROS 2 上位机速度命令 → 通信接口 → STM32 轮速控制 → 电机驱动。反方向由编码器反馈轮转动信息，用于速度估计和里程计。结合原笔记复习 UART 收发、定时器/PWM、编码器反馈与命令超时。无硬件时，可按 10 周计划先用 Python 模拟命令和应答。
 
-原笔记：[03｜自设计差速平台：仿真到真机](https://app.notion.com/p/41ae4d9d57e681f494f9dd22afb5eeaa) · [查看 Notion 原页](https://app.notion.com/p/40ae4d9d57e681f89627e34d9f8ff878) · [查看 Notion 原页](https://app.notion.com/p/40be4d9d57e681f4829dc1450467f03a) · [查看 Notion 原页](https://app.notion.com/p/407e4d9d57e6818698c9ee452e6dc653)。
+原笔记：[03｜自设计差速平台：仿真到真机](https://app.notion.com/p/41ae4d9d57e681f494f9dd22afb5eeaa) · [查看 Notion 原页](https://app.notion.com/p/40ae4d9d57e681f89627e34d9f8ff878) · [查看 Notion 原页](https://app.notion.com/p/40be4d9d57e681f4829dc1450467f03a) · [机器人学 10 周入门计划｜Python · C/C++ · STM32 · ROS 2](https://app.notion.com/p/407e4d9d57e6818698c9ee452e6dc653)。
 
