@@ -17,3 +17,14 @@
 }
 .vp-doc mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding-block: .3rem; }
 .medium-zoom-overlay, .medium-zoom-image--opened { z-index: 100; }
+
+.dark .vp-doc img:not(:hover):not(.medium-zoom-image--opened) { filter: brightness(.87); }
+.vp-doc .task-list-item { list-style: none; }
+.vp-doc .task-list-item-checkbox { margin-inline: -1.15em .4em; accent-color: var(--vp-c-brand-1); }
+.reading-progress { position: fixed; inset: 0 0 auto; height: 3px; background: var(--vp-c-brand-1); transform-origin: left; pointer-events: none; z-index: 65; }
+.back-to-top {
+  position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 25;
+  width: 44px; height: 44px; border: 1px solid var(--vp-c-divider); border-radius: 50%;
+  background: var(--vp-c-bg); color: var(--vp-c-brand-1); font-size: 1.25rem;
+}
+.back-to-top:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
