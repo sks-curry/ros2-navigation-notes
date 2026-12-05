@@ -999,3 +999,115 @@ ros2 run maze_burger_bringup maze_patrol --route map/maze_patrol.yaml
 
 来源：用户于 2026-12-01 提供的操作草稿；[Nav2 Humble RViz 面板源码](https://github.com/ros-navigation/navigation2/blob/humble/nav2_rviz_plugins/src/nav2_panel.cpp)。RViz 三点多轮巡航已有用户确认；自定义捕获功能及示例文件内容待源码核对。
 
+### 3.11｜迷宫障碍物与代价地图实验（2026-12-04）
+
+实验使用 ROS 2 Humble、Gazebo Classic 和 TurtleBot3 Burger。Gazebo 加载 迷宫场景，Nav2 加载 保存的 SLAM Toolbox 地图。在 Gazebo 中加箱、换箱和移箱，通过 RViz 观察激光、代价地图和导航结果。
+
+![12 月 4 日 13:48，Gazebo 中的箱体及 RViz 中对应的方形代价区域。](./images/42ce4d9d-57e6-81d5-aef6-d1d549947e9a.png)
+
+#### 已确认的结果
+
+| 项目 | 实验记录 |
+| --- | --- |
+| 基础导航 | 已完成定位，Nav2 日志有多次 ` Goal succeeded `。 |
+| 障碍物导入 | Gazebo 成功生成边长为 ` 0.30 m ` 的 ` nav2_test_box `，RViz 中已观察到箱子。 |
+| 碰撞尺寸 | 已核对 ` /home/zjj/model_editor_models/unit_box/model.sdf `，外观与碰撞体边长均为 ` 0.50 m `。 |
+| 导航中止 | 2026-12-04 13:31，从 ` (0.79, 1.81) ` 导航到 ` (-1.40, 4.25) ` 时，` GridBased ` 起初生成了路径，途中重新规划失败。Nav2 执行恢复动作后仍找不到路径，13:31:59 终止任务。目标点在静态地图的空闲格内。 |
+| 恢复后到达 | 同日 13:47，从 ` (-0.95, 4.20) ` 导航到 ` (1.95, 3.04) ` 时也曾重新规划失败，最终在 13:48 到达。实验表以整次导航的最终状态为准。 |
+已观察到箱子较大时，剩余通道可能不足以绕行。还需要用同一起点和目标完成四轮对照，记录箱子的尺寸与位置，并验证移箱后的代价清除。导航记录可在本机日志 ` ~/.ros/log/component_container_isolated_7512_1796360146049.log ` 中按时间查阅。
+
+#### 完成四轮对照
+
+1. 选一段容易观察的单点路线。记录 **Gazebo 世界坐标**中的小车起始位置、车头朝向和箱子中心位置。记录 **RViz ****` map `**** 坐标系**中的目标 ` x `、` y ` 和朝向。先运行 ` ros2 topic echo /clicked_point --once `，再用 RViz 的 **Publish Point** 读取目标坐标。 航点确定与修改
+
+1. 每轮把小车放回同一实际起始位姿，用 **2D Pose Estimate** 初始化定位，等激光点与静态地图墙面贴合，再发同一个 **Nav2 Goal**。各轮沿用同一套 Nav2 参数。小箱和大箱从同一模型另存，摆在基线路径的同一位置。实验时以实际碰撞尺寸为准。
+
+1. 每轮保存一张同视角的 RViz 截图，尽量同时显示 **Global Costmap** 和 ` /plan `。记录箱子是否进入 ` /scan ` 和代价地图、路径是否变化、小车是否绕行，以及任务最终结果。 ` Aborted ` 对应整次导航中止，单次重规划失败时继续观察任务结果。
+
+| 轮次 | 操作 | 验收与记录 | 实测结果 |
+| --- | --- | --- | --- |
+| 无箱 | 保持通道空闲，发送目标。 | 是否到达，保存基线路径。 | 待填写 |
+| 小箱 | 在基线路径上放小箱，例如边长 ` 0.30 m `，两侧留出绕行空间。 | ` /scan ` 和代价地图是否标记箱子，是否绕行并到达。 | 待填写 |
+| 大箱 | 换成更大的箱子，保持箱子的平面中心位置。 | 记录实际边长，观察通道是否还能通过，以及任务是否 ` Aborted `。 | 待填写 |
+| 移箱 | 删除箱子，保持仿真播放，让雷达重新扫过原位置。 | 原处障碍代价是否消失，从同一起点是否恢复可达。 | 待填写 |
+#### 在 RViz 检查图层
+
+- **Map** 显示静态底图 ` /map `。先单独打开这一项，确认原始墙体和通道。
+
+- **LaserScan** 显示 ` /scan `。在左侧 **Displays** 中勾选。若列表缺少该项，用 **Add → By topic → ****` /scan `**** → LaserScan** 添加。箱体朝向小车的一侧应出现激光点。
+
+- **Global Costmap** 和 **Local Costmap** 显示障碍代价。Humble 默认配置中，全局栅格的 ` obstacle_layer ` 和局部栅格的 ` voxel_layer ` 都读取 ` /scan `，并开启了标记和清除。检查箱子和墙端之间是否还留有可通行的区域。 [Nav2 Humble 默认配置](https://github.com/ros-navigation/navigation2/blob/humble/nav2_bringup/params/nav2_params.yaml)
+
+- **Global Planner → Path** 显示 ` /plan `。把路径变化与 Gazebo 中的实际走法一起记录。
+
+#### 修改并重新加载箱子
+
+在 Gazebo 中右键箱子，选 **Edit Model**，双击箱子的 ` link `，进入 **Collision → Geometry → Size**，设置 X、Y、Z 三轴尺寸，单位为米。在 **Visual** 中填入相同尺寸。保存后选择 **File → Exit Model Editor**，回到迷宫，再点底部的 **▶ 播放**。如果直接编辑 ` model.sdf `，修改 ` <collision> ` 和 ` <visual> ` 各自的 ` <box><size> `，然后在场景里删除旧箱并重新插入。 [Gazebo Classic 模型编辑器](https://classic.gazebosim.org/tutorials?tut=model_editor)
+
+#### 启动和故障检查
+
+在每个新终端先加载工作区环境。
+
+```bash
+cd "$HOME/ros2_ws"
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+```
+
+终端 1 启动迷宫。迷宫已打开时可复用。确认 ` burger ` 已生成，并保持仿真播放。
+
+```bash
+ros2 launch maze_burger_bringup sim.launch.py
+```
+
+终端 2 启动 Nav2。若建图节点仍在运行，先结束建图。
+
+```bash
+ros2 launch nav2_bringup bringup_launch.py \
+  map:="$HOME/ros2_ws/map/maze_slam_slam_toolbox.yaml" \
+  use_sim_time:=True slam:=False
+```
+
+终端 3 启动 RViz。把 **Fixed Frame** 设为 ` map `，然后初始化定位。
+
+```bash
+rviz2 -d /opt/ros/humble/share/nav2_bringup/rviz/nav2_default_view.rviz \
+  --ros-args -p use_sim_time:=true
+```
+
+如果局部代价地图持续报告缺少 ` odom `，先在 Gazebo 点 **▶ 播放**。确认 ` /clock ` 持续增加，且 ` odom → base_link ` 可用，再回 RViz 做 **2D Pose Estimate**。此前出现同类报错时，日志中的仿真时间停在 ` 489.1 s `。下面两条命令分别检查时钟和位姿变换，看到结果后按 ` Ctrl+C ` 退出。 建图与导航步骤
+
+```bash
+ros2 topic echo /clock
+ros2 run tf2_ros tf2_echo odom base_link
+```
+
+#### 四轮完成后的实验
+
+#### 全局膨胀半径对照
+
+复用无箱基线，先查当前半径，再复制 Humble 默认参数。原值为 ` 0.55 m ` 时可先对照 ` 0.70 m `。只改 ` global_costmap → global_costmap → ros__parameters → inflation_layer → inflation_radius `，用 ` diff -u /opt/ros/humble/share/nav2_bringup/params/nav2_params.yaml nav2_params_experiment.yaml ` 核对改动。 [Humble InflationLayer 文档](https://api.nav2.org/nav2-humble/html/classnav2__costmap__2d_1_1InflationLayer.html)
+
+```bash
+ros2 param get /global_costmap/global_costmap inflation_layer.inflation_radius
+cp -n /opt/ros/humble/share/nav2_bringup/params/nav2_params.yaml nav2_params_experiment.yaml
+```
+
+结束当前导航任务，在 Nav2 终端按 ` Ctrl+C `，再用实验参数启动。确认新值已生效后恢复基线起点并重发目标，比较墙边高代价区的宽度、路径与墙的距离、最终到达情况。实验结束后用默认命令重新启动 Nav2。
+
+```bash
+ros2 launch nav2_bringup bringup_launch.py \
+  map:="$HOME/ros2_ws/map/maze_slam_slam_toolbox.yaml" \
+  use_sim_time:=True slam:=False \
+  params_file:="$HOME/ros2_ws/nav2_params_experiment.yaml"
+```
+
+#### 巡航回归
+
+移走箱子、恢复默认参数并完成初始定位后，沿现有路线运行一轮。巡航期间可另开终端用 ` ros2 action info /follow_waypoints ` 查看客户端和服务端。脚本输出 ` All waypoints reached. ` 时记录为通过。 迷宫巡航运行步骤
+
+```bash
+ros2 lifecycle get /waypoint_follower
+ros2 run maze_burger_bringup maze_patrol --route map/maze_patrol.yaml
+```
+
